@@ -13,7 +13,7 @@
   "use strict";
 
   /* Change this URL when deploying the backend. */
-  const API_BASE = "http://localhost:3000/api";
+  const API_BASE = "/api";
   const ROUTING_BASE = "https://router.project-osrm.org/route/v1/driving";
 
   const STORAGE_TOKEN = "safeRouteToken";
