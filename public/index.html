@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <meta
+      name="description"
+      content="SafeRoute helps users explore listed shelters, emergency points and suggested evacuation routes."
+    />
+
+    <title>SafeRoute | Emergency Evacuation Route Optimizer</title>
+
+    <!-- CSS will be added here in our next step -->
+    <link rel="stylesheet" href="style.css" />
+
+    <!-- Leaflet map library styles -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+  </head>
+
+  <body>
+    <!-- ================= NAVIGATION ================= -->
+    <header class="navbar">
+      <a class="logo" href="#home">SafeRoute</a>
+
+      <nav aria-label="Main navigation">
+        <a href="#home">Home</a>
+        <a href="#route">Find Route</a>
+        <a href="#emergency">Emergencies</a>
+        <a href="#about">About</a>
+        <a href="#login">Login</a>
+        <a class="nav-button" href="#register">Register</a>
+      </nav>
+    </header>
+
+    <main>
+      <!-- ================= 1. HOME PAGE ================= -->
+      <section id="home" class="app-page hero-page">
+        <section class="hero">
+          <div class="map-overlay" aria-hidden="true">
+            <div class="map-grid"></div>
+
+            <svg
+              class="route-graphic"
+              viewBox="0 0 600 360"
+              preserveAspectRatio="none"
+            >
+              <path
+                class="route-shadow"
+                d="M80 330 L160 270 L160 215 L280 215 L280 145 L390 145 L450 65"
+              />
+
+              <path
+                class="route-line"
+                d="M80 330 L160 270 L160 215 L280 215 L280 145 L390 145 L450 65"
+              />
+            </svg>
+
+            <span class="map-pin pin-one">●</span>
+            <span class="map-pin pin-two">●</span>
+            <span class="map-pin pin-three">●</span>
+          </div>
+
+          <div class="hero-content">
+            <span class="eyebrow">PLAN • RESPOND • STAY SAFE</span>
+
+            <h1>
+              Find a safer route<br />
+              when every minute matters.
+            </h1>
+
+            <p>
+              View nearby shelters, locate emergency points and explore a
+              suggested route on an interactive map.
+            </p>
+
+            <div class="hero-actions">
+              <a class="button" href="#route"> Find an Evacuation Route </a>
+
+              <a class="button button-outline" href="#register">
+                Create Account
+              </a>
+            </div>
+
+            <p class="notice">
+              Prototype only: always follow official emergency instructions and
+              verified local guidance.
+            </p>
+          </div>
+
+          <div class="hero-card">
+            <div class="hero-card-icon">⌖</div>
+
+            <h2>Route assistance</h2>
+
+            <p>
+              Use your location to view nearby listed shelters and request a
+              suggested driving route.
+            </p>
+
+            <div class="mini-stat-row">
+              <span>Map-based</span>
+              <span>Live location permission required</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-heading">
+            <span class="eyebrow">WHAT YOU CAN DO</span>
+            <h2>Tools for emergency planning</h2>
+          </div>
+
+          <div class="feature-grid">
+            <article class="feature-card">
+              <div class="feature-icon">⌖</div>
+              <h3>Find a route</h3>
+              <p>View your location, shelter markers and a route on the map.</p>
+              <a href="#route">Open map →</a>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon">⌂</div>
+              <h3>View shelters</h3>
+              <p>
+                Check the shelter locations currently stored in the project
+                database.
+              </p>
+              <a href="#route">View shelters →</a>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon">⚠</div>
+              <h3>Emergency points</h3>
+              <p>
+                Review reported emergency points that have been added to the
+                system.
+              </p>
+              <a href="#emergency">View emergencies →</a>
+            </article>
+          </div>
+        </section>
+
+        <footer>
+          <span>© 2026 SafeRoute — Student Project</span>
+          <span>Not a replacement for official emergency services.</span>
+        </footer>
+      </section>
+
+      <!-- ================= 2. FIND ROUTE PAGE ================= -->
+      <section id="route" class="app-page page-wrap">
+        <div class="page-title">
+          <span class="eyebrow">MAP &amp; ROUTE</span>
+          <h1>Find an evacuation route</h1>
+          <p>
+            Allow location access to show your position. Choose a listed shelter
+            to request a route.
+          </p>
+        </div>
+
+        <div id="routeMessage" class="message">
+          Loading shelter and emergency locations…
+        </div>
+
+        <section class="panel">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="shelterSelect">Destination shelter</label>
+
+              <select id="shelterSelect">
+                <option value="">Select a shelter</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Location</label>
+
+              <button
+                id="locateBtn"
+                class="button button-outline"
+                type="button"
+              >
+                Use my current location
+              </button>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button id="routeBtn" class="button" type="button">
+              Find suggested route
+            </button>
+
+            <button
+              id="clearRouteBtn"
+              class="button button-outline"
+              type="button"
+            >
+              Clear route
+            </button>
+          </div>
+        </section>
+
+        <div class="map-layout">
+          <section class="panel">
+            <div
+              id="map"
+              role="application"
+              aria-label="Interactive evacuation map"
+            ></div>
+          </section>
+
+          <aside class="panel">
+            <h2>Listed shelters</h2>
+
+            <div id="shelterList" class="side-list">
+              <p class="small-text">Loading…</p>
+            </div>
+
+            <h2 style="margin-top: 24px">Emergency points</h2>
+
+            <div id="emergencyList" class="side-list">
+              <p class="small-text">Loading…</p>
+            </div>
+          </aside>
+        </div>
+
+        <p class="small-text">
+          Route service: OpenStreetMap data and OSRM demo routing. Routes may be
+          unavailable, outdated, inaccessible, or unsafe during an actual
+          emergency. Follow official instructions.
+        </p>
+      </section>
+
+      <!-- ================= 3. EMERGENCIES PAGE ================= -->
+      <section id="emergency" class="app-page page-wrap">
+        <div class="page-title">
+          <span class="eyebrow">SITUATION OVERVIEW</span>
+          <h1>Emergency points</h1>
+
+          <p>
+            These records are the points stored by the project administrator.
+            Verify all information locally.
+          </p>
+        </div>
+
+        <div id="emergencyMessage" class="message hidden"></div>
+
+        <section class="panel">
+          <div id="emergencyCards" class="data-list">
+            <p>Loading emergency points…</p>
+          </div>
+        </section>
+      </section>
+
+      <!-- ================= 4. ABOUT PAGE ================= -->
+      <section id="about" class="app-page page-wrap">
+        <div class="page-title">
+          <span class="eyebrow">ABOUT THE PROJECT</span>
+          <h1>Emergency Evacuation Route Optimizer</h1>
+
+          <p>
+            A student prototype for exploring map-based evacuation planning.
+          </p>
+        </div>
+
+        <section class="panel">
+          <h2>Project overview</h2>
+
+          <p>
+            The application displays shelter locations and emergency points
+            stored in a MySQL database. A user can allow browser location
+            access, select a listed shelter, and request a suggested route using
+            a public routing service.
+          </p>
+
+          <h2>Limitations and safety</h2>
+
+          <p>
+            This project does not verify road closures, hazards, shelter
+            capacity, accessibility, or official emergency instructions. It must
+            not be used as the sole basis for real evacuation decisions. In an
+            actual emergency, contact local emergency services and follow
+            authorities.
+          </p>
+
+          <h2>Technology stack</h2>
+
+          <p>
+            HTML, CSS, JavaScript, Leaflet, OpenStreetMap, Node.js, Express and
+            MySQL.
+          </p>
+        </section>
+      </section>
+
+      <!-- ================= 5. LOGIN PAGE ================= -->
+      <section id="login" class="app-page auth-shell">
+        <section class="panel">
+          <span class="eyebrow">WELCOME BACK</span>
+          <h1>Login to SafeRoute</h1>
+
+          <p class="small-text">Sign in to access your project dashboard.</p>
+
+          <div id="loginMessage" class="message hidden"></div>
+
+          <form id="loginForm">
+            <div class="form-group">
+              <label for="loginEmail">Email address</label>
+
+              <input
+                id="loginEmail"
+                name="email"
+                type="email"
+                required
+                autocomplete="email"
+              />
+            </div>
+
+            <div class="form-group" style="margin-top: 14px">
+              <label for="loginPassword">Password</label>
+
+              <input
+                id="loginPassword"
+                name="password"
+                type="password"
+                required
+                autocomplete="current-password"
+              />
+            </div>
+
+            <div class="form-actions">
+              <button class="button" type="submit">Login</button>
+            </div>
+          </form>
+
+          <p class="small-text">
+            New user? <a href="#register">Create an account</a>
+          </p>
+        </section>
+      </section>
+
+      <!-- ================= 6. REGISTER PAGE ================= -->
+      <section id="register" class="app-page auth-shell">
+        <section class="panel">
+          <span class="eyebrow">GET STARTED</span>
+          <h1>Create account</h1>
+
+          <p class="small-text">
+            Register to use the evacuation route project.
+          </p>
+
+          <div id="registerMessage" class="message hidden"></div>
+
+          <form id="registerForm">
+            <div class="form-group">
+              <label for="registerName">Full name</label>
+
+              <input
+                id="registerName"
+                name="name"
+                type="text"
+                required
+                maxlength="100"
+                autocomplete="name"
+              />
+            </div>
+
+            <div class="form-group" style="margin-top: 14px">
+              <label for="registerEmail">Email address</label>
+
+              <input
+                id="registerEmail"
+                name="email"
+                type="email"
+                required
+                autocomplete="email"
+              />
+            </div>
+
+            <div class="form-group" style="margin-top: 14px">
+              <label for="registerPassword">
+                Password (at least 8 characters)
+              </label>
+
+              <input
+                id="registerPassword"
+                name="password"
+                type="password"
+                minlength="8"
+                required
+                autocomplete="new-password"
+              />
+            </div>
+
+            <div class="form-actions">
+              <button class="button" type="submit">Register</button>
+            </div>
+          </form>
+
+          <p class="small-text">
+            Already registered? <a href="#login">Login</a>
+          </p>
+        </section>
+      </section>
+    </main>
+
+    <!-- JavaScript files will be integrated in a later step. -->
+    <!-- Keep Leaflet available for the route page. -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="main.js"></script>
+  </body>
+</html>
